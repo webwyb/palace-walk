@@ -5,9 +5,10 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'deploy'))
-from publish import MAX_SIZE, digest, publish
+from publish import CHUNK, MAX_SIZE, digest, fetch_page, publish
 
 
 class PublishTest(unittest.TestCase):
@@ -49,10 +50,59 @@ class PublishTest(unittest.TestCase):
         self.assertEqual(self.active(), 'a' * 40)
         self.assertEqual(self.calls, [])
 
+    def test_resume_only_missing_ranges(self):
+        data = b'a' * CHUNK + b'b' * CHUNK + b'c' * 79
+        meta = dict(gzip_bytes=len(data), gzip_sha256=digest(data))
+        received = []
+
+        def partial(url, limit, flag, interval):
+            self.assertEqual(flag, '--range')
+            start, end = map(int, interval.split('-'))
+            self.assertEqual(limit, end - start + 1)
+            received.append(start)
+            if start == CHUNK and received.count(start) == 1:
+                raise RuntimeError('Timed out')
+            return data[start:end + 1]
+
+        with self.assertRaises(RuntimeError):
+            fetch_page(self.root, 'test', meta, partial)
+        self.assertEqual(fetch_page(self.root, 'test', meta, partial), data)
+        self.assertEqual(received.count(0), 1)
+        self.assertEqual(received.count(CHUNK), 2)
+        self.assertEqual(received.count(2 * CHUNK), 1)
+        self.assertFalse(list(self.root.glob('.parts-*')))
+
+    def test_reject_wrong_ranges(self):
+        meta = dict(gzip_bytes=CHUNK + 1, gzip_sha256='0' * 64)
+        with self.assertRaises(ValueError):
+            fetch_page(self.root, 'test', meta, lambda url, limit, *args: b'x' * limit)
+        self.assertFalse(list(self.root.glob('.parts-*')))
+
     def test_broken_download(self):
         meta, data = self.second
         with self.assertRaises(ValueError):
             self.activate((meta, data[:-1]))
+        self.assertEqual(self.active(), 'a' * 40)
+
+    def test_verified_local_package(self):
+        path = self.root / 'site.zip'
+        meta, zipped = self.second
+        with zipfile.ZipFile(path, 'w') as archive:
+            archive.writestr('index.html', gzip.decompress(zipped))
+        with self.assertRaises(ValueError):
+            publish(self.root, meta['sha'], '0' * 64, site_zip=path)
+        self.assertEqual(self.active(), 'a' * 40)
+        publish(self.root, meta['sha'], meta['sha256'], site_zip=path,
+                check=lambda sha, checksum: self.assertEqual(sha, self.active()))
+        self.assertEqual(self.active(), 'b' * 40)
+
+    def test_reject_other_archive_entries(self):
+        path = self.root / 'site.zip'
+        with zipfile.ZipFile(path, 'w') as archive:
+            archive.writestr('index.html', b'page')
+            archive.writestr('other.txt', b'other')
+        with self.assertRaises(ValueError):
+            publish(self.root, 'b' * 40, digest(b'page'), site_zip=path)
         self.assertEqual(self.active(), 'a' * 40)
 
     def test_unexpected_content(self):

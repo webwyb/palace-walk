@@ -7,13 +7,15 @@
 1. 在本地运行 `npm ci --include=dev` 和 `npm run verify`。将修改提交到 GitHub 的 `main`。
 2. 等待 [Palace Walk 工作流](https://github.com/webwyb/palace-walk/actions/workflows/ci.yml) 的 `check`、`release` 都成功。PR 只做校验。工作流使用临时 GitHub 令牌发布静态文件，没有腾讯云管理权限。
 3. 打开对应的 [Release](https://github.com/webwyb/palace-walk/releases)。从标签 `site-<提交>` 取 40 位提交值，从说明取 64 位 HTML SHA-256。也可在本地运行 `git rev-parse HEAD` 和 `shasum -a 256 dist/index.html` 对照。不要把压缩文件或 GitHub 制品的摘要当作网页摘要。
-4. 在腾讯云轻量应用服务器的「执行命令」里运行以下命令，设置足够的超时，如 600 秒。替换引号中的两个值。服务器经 HTTPS 下载该版本并核对完整性。
+4. 在腾讯云轻量应用服务器的「执行命令」里运行以下命令，超时可设为 1200 秒。替换引号中的两个值。服务器经 HTTPS 分段下载并核对完整性。跨境网络超时时可重复执行同一命令，已完整下载的分段会保留到拼接完成。
 
 ```sh
 python3 /usr/local/libexec/palace-walk-publish '40位提交值' '64位HTML校验值'
 ```
 
-发布脚本仅接受指定仓库的静态数据。它在 `/srv/palace-walk/releases/<提交>` 准备文件，校验通过后原子切换 `current`，再从本机通过正式域名校验 TLS、版本和正文。检查失败会自动切回上一版。日常发布无需重载 Nginx。自动构建结束后，服务器由运营者执行上面的命令切换版本。
+若服务器暂时无法访问 GitHub，可在对应提交下运行 `npm run pack:zip`，通过腾讯云管理通道上传 `release/palace-walk-site.zip`，在命令末尾追加 `--site-zip /服务器上的文件路径/palace-walk-site.zip`。仍应使用 GitHub Release 的 HTML 摘要校验内容。源码包不能用于这一步。
+
+发布脚本在 `/srv/palace-walk/releases/<提交>` 准备文件，校验通过后原子切换 `current`，再从本机通过正式域名校验 TLS、版本和正文。检查失败会自动切回上一版。日常发布无需重载 Nginx。自动构建结束后，服务器由运营者执行上面的命令切换版本。
 
 ## 检查与回滚
 
