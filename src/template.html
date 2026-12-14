@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#42382e">
+<meta name="description" content="云游北京故宫，从午门到神武门，漫步宫城，静观四时光影、微雨与初雪。">
+<title>云游故宫 · 紫禁城三维漫游</title>
+<link rel="icon" type="image/png" href="%%SEAL%%">
+<style>/* STYLE */</style></head>
+<body>
+<svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<symbol id="sun" viewBox="0 0 32 32"><circle cx="16" cy="16" r="6.15"/><path d="M16 2v5m0 18v5M2 16h5m18 0h5M6.1 6.1l3.55 3.55m12.7 12.7 3.55 3.55m0-19.8-3.55 3.55M9.65 22.35 6.1 25.9"/></symbol>
+<symbol id="moon" viewBox="0 0 32 32"><path d="M18 3a13 13 0 1 0 11 17A12 12 0 0 1 18 3Z"/><path d="M24 6v7m-3.5-3.5h7"/></symbol>
+<symbol id="sound" viewBox="0 0 32 32"><path d="M3 13v6M8 10v12M13 5v22M18 10v12M23 7v18M28 13v6" stroke-width="1.85"/></symbol>
+<symbol id="full" viewBox="0 0 32 32"><path d="M5 12V5h7m8 0h7v7m0 8v7h-7m-8 0H5v-7"/></symbol>
+<symbol id="restore" viewBox="0 0 32 32"><path d="M12 5v7H5m22 0h-7V5m0 22v-7h7m-22 0h7v7"/></symbol>
+<symbol id="shutter" viewBox="0 0 32 32"><path d="M5 9.5h4.2L12 6h8l2.8 3.5H27a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2Z"/><circle cx="16" cy="17.4" r="5.9"/><path d="M24.4 13h.8"/></symbol>
+<symbol id="map-icon" viewBox="0 0 32 32"><path d="M3.3 7l8.4-3 8.6 3.9 8.4-3.1v20.3l-8.4 3-8.6-3.9-8.4 3.1zM11.7 4v20.2m8.6-16.3v20"/><path d="m6 18 2-3 3.7 1.1 3.1 2.2 2.8-4.1 3.2 1.8 2.5-3.7 2.1-.6" stroke-width="1.1"/></symbol>
+<symbol id="footprints" viewBox="0 0 32 32"><g transform="rotate(-13 9 10)"><path d="M6.4 17.4c-.5-2-1.6-5.8-1.5-8C5 5.2 7.3 2 9.7 2.6c3 .7 3.3 4.9 3.2 7.5l-.8 7zM6.8 20.7l5.2-.3c.4 3-1.1 4.3-2.6 4.3-1.6 0-2.6-1.3-2.6-4Z"/></g><g transform="translate(32 5) scale(-1 1) rotate(-13 9 10)"><path d="M6.4 17.4c-.5-2-1.6-5.8-1.5-8C5 5.2 7.3 2 9.7 2.6c3 .7 3.3 4.9 3.2 7.5l-.8 7zM6.8 20.7l5.2-.3c.4 3-1.1 4.3-2.6 4.3-1.6 0-2.6-1.3-2.6-4Z"/></g></symbol>
+<symbol id="fly" viewBox="0 0 32 32"><path d="M3 26 15 9l4.8 6.8 3.1-4.4 7 11.6M10 16.4l4 1.9 4.2-4.4M2 9.2h6m-2.1-3h4.2M12 26h12"/><circle cx="24" cy="6" r="2.6"/></symbol>
+<symbol id="drizzle" viewBox="0 0 32 32"><path d="M7.8 19.2A5.2 5.2 0 0 1 7 8.86a8.6 8.6 0 0 1 16.3.8 4.86 4.86 0 1 1 .8 9.54M13.74 17.72l-3.23 6.17M19.47 17.72l-4.9 9.16M23.22 22.34l-2.22 4.3"/></symbol>
+<symbol id="flake" viewBox="0 0 32 32"><path d="M16 2v28m-4-25 4 4 4-4M12 27l4-4 4 4M4 9l24 14M8 6l1.6 5.9L4 13.4m24 5.2-5.6 1.5L24 26m4-17L4 23M24 6l-1.6 5.9 5.6 1.5M4 18.6l5.6 1.5L8 26"/></symbol>
+<symbol id="play" viewBox="0 0 32 32"><path d="M9 5v22l18-11z"/></symbol>
+<symbol id="stop" viewBox="0 0 32 32"><path d="M10 6v20M22 6v20" stroke-width="3.3"/></symbol>
+<symbol id="close" viewBox="0 0 32 32"><path d="M6 6l20 20M6 26 26 6"/></symbol>
+<symbol id="chevron" viewBox="0 0 32 32"><path d="M20 5 9 16l11 11"/></symbol>
+<symbol id="download" viewBox="0 0 32 32"><path d="M16 3v18M9 14l7 7 7-7M5 21v6h22v-6"/></symbol>
+<symbol id="home-icon" viewBox="0 0 32 32"><path d="M4.6 6.7v7h7M4.8 13.3a11.5 11.5 0 1 1 1.4 9.1"/><circle cx="16" cy="16" r="2.5"/></symbol>
+</defs>
+</svg>
+<main id="viewer">
+  <canvas id="world" aria-label="故宫三维漫游，拖动旋转，滚轮或双指缩放，轻点聚焦" tabindex="0"></canvas>
+  <div id="cover" aria-hidden="true"></div>
+  <div class="edge-light" aria-hidden="true"></div>
+  <header id="top" class="interface">
+    <button id="title" title="回到太和殿" aria-label="回到太和殿" aria-keyshortcuts="Home">
+      <img class="brand" src="%%TITLE%%" alt="故宫"><span class="seal"><img src="%%SEAL%%" alt="云游"></span>
+    </button>
+    <div class="actions">
+      <button id="weather" class="coin" aria-controls="light-panel" aria-expanded="false" aria-label="时辰与天气" data-tip="时辰与天气"><svg><use href="#sun"/></svg></button>
+      <button id="audio" class="coin" aria-label="开启环境声" aria-pressed="false" data-tip="听宫声">
+        <svg id="bars" viewBox="0 0 32 32"><path d="M3 13.5v5M8.2 9v14M13.4 5.3v21.4M18.6 10v12M23.8 7.4v17.2M29 13.5v5"/></svg>
+      </button>
+      <button id="capture" class="coin" aria-label="留影" data-tip="留影" aria-keyshortcuts="P"><svg><use href="#shutter"/></svg></button>
+      <button id="fullscreen" class="coin" aria-label="全屏" data-tip="全屏" aria-keyshortcuts="F"><svg><use href="#full"/></svg></button>
+    </div>
+  </header>
+  <footer id="bottom" class="interface">
+    <div id="tools">
+      <button id="map" aria-controls="map-panel" aria-expanded="false" aria-keyshortcuts="M"><svg><use href="#map-icon"/></svg><span>舆图</span></button>
+      <span class="tool-divider"></span>
+      <button id="walk" aria-label="切换到步行视角" aria-pressed="false" aria-keyshortcuts="V"><svg><use href="#footprints"/></svg><span>漫步</span></button>
+      <span class="tool-divider pace-divider" aria-hidden="true"></span>
+      <button id="pace" hidden aria-label="切换步速，当前 1.5 倍" aria-keyshortcuts="[ ]" title="切换步速（[ 减速，] 加速）"><span>步速</span><b id="rate">1.5×</b></button>
+    </div>
+    <div class="sights">
+      <div class="sight-buttons">
+        <button id="prev" aria-label="上一景" aria-keyshortcuts="PageUp"><svg><use href="#chevron"/></svg></button>
+        <button id="place" aria-label="回到本景起点" aria-keyshortcuts="0" data-tip="回到本景起点 · 0" aria-live="polite">太和殿</button>
+        <button id="next" aria-label="下一景" aria-keyshortcuts="PageDown"><svg><use href="#chevron"/></svg></button>
+      </div>
+      <div id="beads" aria-label="游览地点"></div>
+    </div>
+    <div id="view-tools">
+    <button id="reset-view" aria-label="重置视角" aria-keyshortcuts="R" data-tip="重置视角 · R"><svg aria-hidden="true"><use href="#home-icon"/></svg><span>重置视角</span></button>
+    <button id="compass" aria-label="朝向北方" data-tip="转向北">
+      <svg viewBox="0 0 80 80" stroke="none" fill="none">
+        <g id="dial">
+          <circle cx="40" cy="40" r="28" fill="#17140f" fill-opacity=".09" stroke="currentColor" stroke-opacity=".46" stroke-width=".76" stroke-dasharray="152 24" transform="rotate(-65 40 40)"/>
+          <path id="marks" stroke="currentColor" stroke-opacity=".7" stroke-width=".79"/>
+          <text x="40" y="13.8" text-anchor="middle" font-size="12" fill="currentColor" stroke="none">北</text>
+          <path d="M40 19 46.5 46 40 42 33.5 46Z" fill="#f3d9aa" stroke="#fff4dd" stroke-width=".64"/>
+          <path d="M40 19 40 42 33.5 46Z" fill="#fff5da"/>
+          <path d="M40 60 34.8 45.4 40 42.6 45.2 45.4Z" fill="currentColor" opacity=".58"/>
+        </g>
+      </svg>
+    </button>
+    </div>
+  </footer>
+  <div id="walk-nudge" aria-live="polite"></div>
+  <button id="pause" aria-label="停止自动游览" hidden><svg><use href="#stop"/></svg></button>
+  <div id="tap-mark" aria-hidden="true"></div>
+  <div class="veil" id="veil" hidden></div>
+  <section class="pane" id="light-panel" aria-label="时辰与天气" hidden>
+    <div class="light-head">
+      <span class="clock-name" id="hour-name">申时</span>
+      <span id="clock"></span>
+      <button id="flow" aria-pressed="false" aria-label="自动变换光照" data-tip="光阴流转"><svg><use href="#play"/></svg></button>
+      <button class="dismiss" aria-label="收起" data-close><svg><use href="#close"/></svg></button>
+    </div>
+    <div id="sun-track">
+      <input type="range" min="0" max="1000" value="695" step="1" id="daylight" aria-label="变换时辰">
+      <div class="hours">
+        <button data-time="0.045">晨曦</button><button data-time="0.43">日中</button><button data-time="0.759">夕照</button><button data-time="1">月夜</button>
+      </div>
+    </div>
+    <div class="weather-switch"><button id="rain" aria-pressed="false"><svg><use href="#drizzle"/></svg>微雨<i></i></button>
+    <button id="snow" aria-pressed="false"><svg><use href="#flake"/></svg>初雪<i></i></button></div>
+  </section>
+  <section class="pane" id="map-panel" aria-label="宫城舆图" hidden>
+    <div class="map-head"><h2 id="map-title">宫城舆图</h2>
+      <div id="method" role="group" aria-label="前往方式" hidden>
+        <button id="direct" aria-pressed="true">直达</button>
+        <button id="by-foot" aria-pressed="false">步行</button>
+      </div>
+      <div id="route" role="group" aria-label="游览路线">
+        <button id="axis" aria-pressed="true" aria-controls="map-names">中轴</button>
+        <button id="estates" aria-pressed="false" aria-controls="map-names">宫苑</button>
+      </div><button class="dismiss" aria-label="收起" data-close><svg><use href="#close"/></svg></button></div>
+    <div class="chart"><svg id="plan" viewBox="0 0 348 455" aria-hidden="true" fill="none"></svg><div id="map-names"></div></div>
+    <div class="map-foot" id="map-actions"><button id="overview"><svg><use href="#fly"/></svg>俯瞰全城</button><span class="tool-divider"></span><button id="vista">景山南望</button><span class="tool-divider"></span><button id="guide"><svg><use href="#play"/></svg><span>循轴漫游</span></button></div>
+    <div class="map-foot" id="hike" hidden>
+      <span id="itinerary" aria-live="polite"></span>
+      <button id="depart" disabled><svg><use href="#footprints"/></svg><span>出发</span></button>
+    </div>
+  </section>
+  <div id="photo-panel" role="dialog" aria-modal="true" aria-label="留影" hidden>
+    <figure>
+      <img id="photo" alt="当前故宫景色">
+      <figcaption><button data-close><svg><use href="#close"/></svg>返回</button><a id="save-photo" download><svg><use href="#download"/></svg>保存留影</a></figcaption>
+    </figure>
+  </div>
+  <div id="status" role="status"></div>
+  <div id="recover" role="status" hidden>正在恢复画面<button id="restart">重新进入</button></div>
+  <div id="unsupported" hidden><p>暂时无法开启三维漫游</p><p>请在浏览器中启用图形加速，或用支持 WebGL 2 的浏览器打开。</p><button id="reload">重新进入</button></div>
+</main>
+</body>
+<!-- MAIN -->
+</html>

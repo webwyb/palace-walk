@@ -1,0 +1,26 @@
+{
+  "name": "palace-walk",
+  "version": "1.0.0",
+  "description": "云游故宫 · 北京中轴线上的光影漫游",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npm run build && npm start",
+    "build": "node tools/build.mjs",
+    "bake:trails": "node tools/trails.mjs",
+    "start": "node tools/serve.mjs",
+    "test": "node tests/check-routes.mjs && node tests/picking.mjs && node tests/trails.mjs",
+    "test:trails": "node tests/trails.mjs all",
+    "test:browser": "node tests/tour.mjs",
+    "preview": "npm start",
+    "verify": "npm run build && node tests/static.mjs && npm test",
+    "pack:zip": "npm run build && python3 tools/archive.py"
+  },
+  "dependencies": {
+    "three": "0.173.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "playwright": "1.60.0"
+  }
+}

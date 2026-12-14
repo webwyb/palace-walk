@@ -1,0 +1,13 @@
+import { build } from 'esbuild';
+import { readFile,writeFile,mkdir } from 'node:fs/promises';
+const packed = await build({entryPoints:['src/index.js'],bundle:true,format:'iife',target:'es2020',minify:true,write:false,loader:{'.webp':'dataurl','.png':'dataurl','.jpg':'dataurl'},logLevel:'info'});
+const source=packed.outputFiles[0].text.replaceAll('</script','<\\/script');
+const inline=async path=>'data:image/'+path.split('.').pop()+';base64,'+(await readFile('assets/'+path)).toString('base64');
+const css=await readFile('src/ui.css','utf8');
+let html=(await readFile('src/template.html','utf8')).replace('/* STYLE */',()=>css);
+for(const [token,img] of [['TITLE','title.png'],['SEAL','seal.png'],['COVER','cover.webp'],['PORTRAIT','upright.webp']])html=html.replaceAll('%%'+token+'%%',await inline(img));
+const legal=await readFile('node_modules/three/LICENSE','utf-8');
+html=html.replace('<!-- MAIN -->',()=>'<script>\n'+source+'\n</script>\n<!--\nThree.js\n'+legal+'\n-->');
+await mkdir('dist',{recursive:true});
+await writeFile('dist/index.html',html);
+console.log('dist/index.html', (Buffer.byteLength(html)/1048576).toFixed(2)+' MiB');
