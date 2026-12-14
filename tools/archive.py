@@ -11,10 +11,11 @@ out.mkdir(exist_ok=True)
 
 # Deliberately omit credentials, optional fonts, previews, dependencies and build output.
 files = [root / item for item in ('.gitattributes', '.gitignore', '.nvmrc', 'README.md',
-                                  '.github/workflows/ci.yml',
+                                  '.github/workflows/ci.yml', 'deploy/nginx.conf',
+                                  'deploy/renew.sh', 'deploy/enable-site.sh',
                                   'package.json', 'package-lock.json')]
 suffixes = {'.py', '.cpp', '.mjs', '.js', '.png', '.webp', '.css', '.txt', '.md', '.html'}
-for folder in ('src', 'tools', 'assets', 'tests', 'references'):
+for folder in ('src', 'tools', 'assets', 'tests', 'references', 'deploy'):
     for path in sorted((root / folder).rglob('*')):
         if path.is_file() and not path.is_symlink() and path.suffix in suffixes:
             files.append(path)

@@ -23,6 +23,11 @@ jobs:
           cache: npm
       - run: npm ci --include=dev
       - run: npm run verify
+      - name: Test release switching and rollback
+        run: |
+          python3 tests/deploy.py
+          bash -n deploy/enable-site.sh
+          sh -n deploy/renew.sh
       - name: Package the verified single page
         run: python3 tools/release.py "$GITHUB_SHA"
       - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f

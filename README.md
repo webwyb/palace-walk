@@ -2,6 +2,8 @@
 
 用 Three.js 和 WebGL 2 探索北京故宫。可自由旋转、缩放，沿地面金线漫步，切换时辰与天气，拍下无界面的风景。模型、贴图和声音都在本地生成或加载。
 
+[进入云游故宫](https://yunyou.binnwu.top/) · [已发布的网页包](https://github.com/webwyb/palace-walk/releases) · [腾讯云部署与回滚](./deploy/README.md)
+
 ## 快速开始
 
 在项目根目录运行以下命令。已用 Node.js 22 和 npm 10 验证。
@@ -27,7 +29,11 @@ npm run dev
 
 成品为约 14 MiB 的单页文件。托管服务应以 `text/html` 提供页面，允许本页内联脚本、样式和 `data:` 图片。若可以配置缓存，建议对首页启用重新验证与传输压缩。离线时直接在支持 WebGL 2 的浏览器里打开文件即可。
 
-## 首次推送到空的远程仓库
+## 代码提交与发布
+
+主仓库为 [webwyb/palace-walk](https://github.com/webwyb/palace-walk)。推送到 `main` 会触发 [GitHub Actions](https://github.com/webwyb/palace-walk/actions/workflows/ci.yml) 构建和校验，成功后将页面和校验值发送至 GitHub Releases。腾讯云服务器按指定版本上线。实际版本见[站点版本](https://yunyou.binnwu.top/version.json)。
+
+### 首次推送到其他空仓库
 
 已有本地 Git 仓库时，在根目录确认当前分支和远程设置。将下方引号中的文字换成仓库的 SSH 或 HTTPS 地址。
 
