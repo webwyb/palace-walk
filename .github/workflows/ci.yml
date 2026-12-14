@@ -1,0 +1,75 @@
+name: Palace Walk
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --include=dev
+      - run: npm run verify
+      - name: Package the verified single page
+        run: python3 tools/release.py "$GITHUB_SHA"
+      - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          name: palace-site
+          path: release/site/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  release:
+    needs: check
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    concurrency:
+      group: palace-release
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@70fc10c6e5e1ce46ad2ea6f2b72d43f7d47b13c3
+        with:
+          name: palace-site
+          path: site
+      - name: Publish only a verified main build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)" != "$GITHUB_SHA" ]]; then
+            echo 'Superseded by a newer commit.'
+            exit 0
+          fi
+          test "$(jq -r .sha site/version.json)" = "$GITHUB_SHA"
+          test "$(sha256sum site/index.html.gz | cut -d' ' -f1)" = "$(jq -r .gzip_sha256 site/version.json)"
+          test "$(gzip -dc site/index.html.gz | sha256sum | cut -d' ' -f1)" = "$(jq -r .sha256 site/version.json)"
+          tag="site-$GITHUB_SHA"
+          if gh release view "$tag" > /dev/null 2>&1; then
+            gh release download "$tag" --dir previous --pattern version.json
+            cmp previous/version.json site/version.json
+          else
+            gh release create "$tag" --target "$GITHUB_SHA" --title "云游故宫 · ${GITHUB_SHA::8}" \
+              --notes "已验证的单页。HTML SHA-256 为 $(jq -r .sha256 site/version.json)" \
+              site/index.html.gz site/version.json
+          fi
+          cat site/version.json

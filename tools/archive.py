@@ -11,6 +11,7 @@ out.mkdir(exist_ok=True)
 
 # Deliberately omit credentials, optional fonts, previews, dependencies and build output.
 files = [root / item for item in ('.gitattributes', '.gitignore', '.nvmrc', 'README.md',
+                                  '.github/workflows/ci.yml',
                                   'package.json', 'package-lock.json')]
 suffixes = {'.py', '.cpp', '.mjs', '.js', '.png', '.webp', '.css', '.txt', '.md', '.html'}
 for folder in ('src', 'tools', 'assets', 'tests', 'references'):
