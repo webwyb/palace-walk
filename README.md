@@ -4,6 +4,8 @@
 
 [进入云游故宫](https://yunyou.binnwu.top/) · [已发布的网页包](https://github.com/webwyb/palace-walk/releases) · [腾讯云部署与回滚](./deploy/README.md)
 
+打开时，金色宫阙沿着进度逐渐亮起。百分比综合了已收到的内嵌资源、材质解码、殿宇建模和首帧绘制。加载停滞 10 秒会显示重试入口，传输恢复后自动收起。缓存命中时直接进入，系统开启「减少动态效果」时保留数字和静态线描。
+
 ## 快速开始
 
 在项目根目录运行以下命令。已用 Node.js 22 和 npm 10 验证。
@@ -106,6 +108,7 @@ git commit -m "导入云游故宫独立项目"
 - `src/engine.js`、`light.js`、`air.js`、`water.js` 处理渲染，`focus.js` 处理远近细节的连续过渡。`navigation.js`、`footpath.js` 和 `trails.js` 共用地形、碰撞和台阶高度。`guidance.js` 使用行走轨迹和场景深度绘制引导线。
 - 修改地形、建筑占地、台阶或通道后，先运行 `npm run bake:trails`，再构建。重建后可用 `npm run test:trails` 检查所有 870 个有方向的站点组合。
 - `assets/` 已包含构建需要的全部材质和数据。只有修改画稿、天空或首帧时才需要[重绘资源](./references/buildings.md#重绘资源)。
+- `tools/build.mjs` 将图片分段嵌入单页，先执行 `src/loading.js`，再读取资源和启动 Three.js。开场的 0–80% 按收到的编码数据和程序大小计算，余下部分由三维场景的实际初始化步骤推进。首帧成功绘制后才显示 100%。
 
 ## 验证
 
@@ -125,6 +128,7 @@ npm run test:browser -- metal live qa 1440x900
 npm run test:browser -- metal live qa 390x844
 node tests/interact.mjs metal
 node tests/wayfinding.mjs metal
+node tests/loading.mjs metal
 node tests/wayfinding.mjs webkit
 node tests/directions.mjs webkit
 node tests/devices.mjs webkit

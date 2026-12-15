@@ -7,14 +7,25 @@ import {shots} from '../tests/shots.js';
 
 const canvas=document.getElementById('world');
 const review=new URLSearchParams(location.search).has('review');
+const arrival=window.palaceLoad;
+delete window.palaceLoad;
+arrival.advance('textures');
 const reload=()=>location.reload();
 for(const id of ['reload','restart'])document.getElementById(id).onclick=reload;
 function fail(e){
-  console.error(e);document.getElementById('unsupported').hidden=false
+  arrival.close(false);
+  const message=document.getElementById('unsupported');
+  if(e.message==='材质读取失败'){
+    const [title,detail]=message.querySelectorAll('p');
+    title.textContent='未能读取宫城画面';
+    detail.textContent='请重新加载页面，或打开完整的离线文件。';
+  }
+  console.error(e);message.hidden=false
 }
 async function start(){
   const diagnostic=new URLSearchParams(location.search).get('review');
-  const view=await makeView(canvas,{review:review&&diagnostic!=='live'&&diagnostic!=='lite',lite:diagnostic==='lite'});
+  const view=await makeView(canvas,{review:review&&diagnostic!=='live'&&diagnostic!=='lite',
+    lite:diagnostic==='lite',progress:review?null:arrival.advance});
   const events={},rig=new Rig(view,events),sound=new Soundwalk();
   let elapsed=0,stamp=0,lastDraw=0,lastWorld=0,lastMove=0,recoverTimer=null;
   let motion=false,invalid=true,suspended=false,capturing=false,currentScale=1;
@@ -122,13 +133,15 @@ async function start(){
       const f=view.render(p,13.4,moving);
       return {...f,ms:Math.round(performance.now()-start)}
     }
+    arrival.close(false);
     window.review={ready:true,go,rig,view,ui};return
   }
   resize();ui.reflect();
+  await arrival.advance('frame');
   view.render(rig.frame(),0);
   invalid=false;
   requestAnimationFrame(()=>{
-    document.body.classList.add('ready');
+    arrival.close(true);
     loop()
   })
 }

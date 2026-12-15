@@ -21,19 +21,82 @@ button{transition:color .27s,background-color .27s,opacity .26s,transform .28s}
 #world{touch-action:none;display:block;outline:none;cursor:grab}
 #world:active{cursor:grabbing}
 #viewer.walking #world{cursor:crosshair}
-#cover{z-index:1;pointer-events:none;background:#594333 url("%%COVER%%") center center /cover no-repeat;opacity:1;filter:blur(4px) brightness(.84);transform:scale(1.02);transition:opacity .68s,filter .74s}
+#cover{z-index:1;pointer-events:none;background:#493626 var(--landscape,linear-gradient(#637989,#d5b58c 46%,#69432d 68%,#463024)) center center /cover no-repeat;opacity:1;filter:brightness(.91) saturate(.88) blur(1.2px);transform:scale(1.009);transition:opacity .68s,filter .74s}
 @media(min-aspect-ratio:1298/1000) and (max-aspect-ratio:19/10){#cover{background-size:auto 100%}}
-@media(max-aspect-ratio:5/6){#cover{background-image:url("%%PORTRAIT%%")}}
+@media(max-aspect-ratio:5/6){#cover{background-image:var(--portrait,linear-gradient(#637989,#d5b58c 45%,#69432d 66%,#463024))}}
 body.ready #cover{opacity:0;filter:blur(0)}
 body.suspended #cover{opacity:1;z-index:9;background:#241d17;pointer-events:auto}
 #recover{position:absolute;inset:auto 0 23%;z-index:10;text-align:center;letter-spacing:.21em;font-size:17px}
 #recover button{border:1px solid #fff9e963;border-radius:22px;margin-left:20px;padding:12px 18px;font-size:15px}
 body:not(.ready) .interface{pointer-events:none}
+body:not(.ready) #top{z-index:6}
 body:not(.ready) #bottom,body:not(.ready) .actions{opacity:0}
 body.ready .actions{transition:opacity .46s}
-body:not(.ready) #title .seal{animation:wait 1.86s ease-in-out infinite alternate}
-@keyframes wait{from{opacity:.42}to{opacity:1}}
 body:not(.ready) .interface button{pointer-events:none}
+/* A gilded elevation of the palace rises from the paving of the opening view. */
+#arrival{
+  position:absolute;inset:0;z-index:5;overflow:hidden;
+  background:linear-gradient(to bottom,transparent 35%,#23140b0d 48%,#26140980 73%,#1d1009b8 94%,#1b110b99);
+  transition:opacity .5s ease;
+}
+#arrival::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(to bottom,#0d294b85,#2542605e 25%,#61494531 58%,transparent 84%);
+  opacity:var(--mist,1);transition:opacity .7s ease-out;
+}
+.arrival-panel{
+  position:absolute;left:50%;bottom:max(clamp(58px,9vh,140px),calc(env(safe-area-inset-bottom) + 52px));
+  width:clamp(260px,31vw,474px);max-width:77vw;transform:translateX(-50%);
+  color:#fff1cf;text-shadow:0 1px 5px #1f0e03;transition:opacity .34s,transform .52s;
+}
+#arrival-meter{position:relative;--extent:0%;padding-bottom:1px}
+.palace-outline{width:100%;height:auto;stroke-width:1.04;color:#fce5b778;stroke-linejoin:round}
+.palace-lit{
+  position:absolute;inset:0;color:#ffdd92;filter:drop-shadow(0 0 3px #ffae3455);
+  clip-path:inset(-5px calc(100% - var(--extent)) -5px -5px);transition:clip-path .22s ease-out;
+}
+.arrival-track{position:relative;height:1px;background:#ffeac65e;box-shadow:0 1px 2px #21110c77}
+.arrival-fill{
+  position:absolute;inset:0 auto 0 0;width:var(--extent);
+  background:linear-gradient(90deg,#e1ac59,#ffdd8f 74%,#ffffdb);box-shadow:0 0 5px #ffbf57ab;
+  transition:width .22s ease-out;
+}
+.arrival-sun{position:absolute;top:50%;left:var(--extent);transition:left .22s ease-out}
+.arrival-sun::before,.arrival-sun::after{position:absolute;content:""}
+.arrival-sun::before{
+  width:7px;height:7px;top:-3.5px;left:-3.5px;background:#fffada;
+  box-shadow:0 0 5px 1px #ffdf97,0 0 13px 3px #ff9a267d;transform:rotate(45deg);
+}
+.arrival-sun::after{
+  width:68px;height:30px;left:-34px;top:-15px;
+  background:radial-gradient(ellipse at center,#ffe5a6bf,transparent 68%);
+  animation:lamplight 2.4s ease-in-out infinite alternate;
+}
+.arrival-sun i{
+  position:absolute;left:-1px;bottom:2px;width:2px;height:2px;border-radius:50%;
+  background:#ffe59c;box-shadow:0 0 4px #ffcf65;opacity:0;animation:gold-dust 2.9s linear infinite;
+}
+.arrival-sun i:nth-child(2){--drift:-13px;animation-delay:-.93s}
+.arrival-sun i:nth-child(3){--drift:4px;animation-delay:-1.85s}
+@keyframes lamplight{from{opacity:.46;transform:scale(.62,.44)}to{opacity:1;transform:scale(1.1,.88)}}
+@keyframes gold-dust{0%{opacity:0}18%{opacity:.94}100%{opacity:0;transform:translate(var(--drift,-7px),-32px)}}
+.arrival-text{display:flex;align-items:center;justify-content:space-between;margin-top:12px;line-height:1.3}
+#arrival-stage{font-size:clamp(15px,1.05vw,19px);font-weight:500;letter-spacing:.21em}
+.arrival-number{font:normal clamp(22px,1.6vw,27px)/1.1 Georgia,'Times New Roman',serif;font-variant-numeric:tabular-nums}
+.arrival-number small{font-size:.64em;margin-left:.23em}
+#arrival-wait{
+  position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;justify-content:center;gap:14px;white-space:nowrap;letter-spacing:.05em;font-size:14px;
+}
+#arrival-retry{padding:10px 3px;min-height:44px;color:#ffdb91;text-decoration:underline;text-underline-offset:.32em}
+body.ready #arrival{opacity:0;pointer-events:none}
+body.ready .arrival-panel{opacity:0;transform:translate(-50%,7px);transition-delay:.12s}
+@media(max-width:720px){.arrival-panel{width:72vw;max-width:350px}.palace-outline{stroke-width:1.35}}
+@media(max-height:500px){
+  .arrival-panel{width:min(46vw,300px);bottom:max(24px,calc(env(safe-area-inset-bottom) + 12px))}
+  .arrival-text{margin-top:8px}
+  .arrival-panel:has(#arrival-wait:not([hidden])){bottom:max(54px,calc(env(safe-area-inset-bottom) + 45px))}
+}
 .edge-light{pointer-events:none;z-index:2;background:linear-gradient(to bottom,rgba(18,20,20,.249) 0%,rgba(29,30,30,.046) 12%,transparent 23%,transparent 69%,rgba(24,16,10,.134) 82%,rgba(24,16,11,.59) 100%);transition:opacity .72s}
 .interface{position:absolute;z-index:3;left:max(var(--x),env(safe-area-inset-left));right:max(var(--x),env(safe-area-inset-right));display:flex;align-items:center;justify-content:space-between;pointer-events:none;opacity:1;transition:opacity .53s;text-shadow:0 2px 6px #1c100e6b}
 .interface button{pointer-events:auto}
@@ -303,7 +366,7 @@ body:not(.ready) .interface button{pointer-events:none}
   #pause{left:min(50%,calc(100% - var(--x) - 195px))}
 }
 @media(prefers-reduced-motion:reduce){
-  *{transition:none!important;animation:none!important}
+  *,#arrival::before,.arrival-sun::after{transition:none!important;animation:none!important}
 }
 body.review #cover{display:none}
 body.review *{animation:none!important;transition:none!important}

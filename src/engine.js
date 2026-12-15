@@ -11,7 +11,7 @@ import {makeWater} from './water.js';
 import {makeGuidance} from './guidance.js';
 import {clamp,mix} from './masonry.js';
 import {createLight,illuminate,uniform,gateMotion,worldVertex,worldFragment,skyVertex,skyFragment} from './light.js';
-import {makeCity} from './city.js';
+import {citySections} from './city.js';
 import mineral from '../assets/mineral.webp';
 import brick from '../assets/brick.webp';
 import slab from '../assets/slab.webp';
@@ -274,7 +274,7 @@ function makeShadow(size,width){
   target.depthTexture=texture;
   return {camera,target,texture,matrix:new T.Matrix4(),at:new T.Vector3(9999,0,9999),width,size}
 }
-export async function makeView(canvas,{review=false,lite=false}={}){
+export async function makeView(canvas,{review=false,lite=false,progress=null}={}){
   const renderer=new T.WebGLRenderer({canvas,antialias:true,depth:false,alpha:false,powerPreference:'high-performance',preserveDrawingBuffer:false});
   renderer.info.autoReset=false;
   renderer.setClearColor(0xe4c999,1);
@@ -292,7 +292,9 @@ export async function makeView(canvas,{review=false,lite=false}={}){
   u.focusBand=uniform(new T.Vector2());u.focusScale=uniform(1);
   const maps={mineral,brick,stone,slab,glaze,paint,inlay,stoneRelief,clouds,skyAtlas,bough};
   const channels={stoneRelief:0,clouds:2,bough:3};
-  await Promise.all(Object.entries(maps).map(async([name,data])=>{
+  const textures=Object.entries(maps);
+  let decoded=0;
+  await Promise.all(textures.map(async([name,data])=>{
     // A mobile viewport samples far less than the full 6K hemisphere.
     // Keep fine architectural painting intact even on touch screens.
     const maxWidth=name==='skyAtlas'&&(mobile||low)?3072:renderer.capabilities.maxTextureSize;
@@ -301,6 +303,7 @@ export async function makeView(canvas,{review=false,lite=false}={}){
     if(name==='clouds'||name==='skyAtlas')tex.anisotropy=1;
     if(name==='skyAtlas')tex.wrapT=T.ClampToEdgeWrapping;
     u[name]=uniform(tex);
+    progress?.('textures',++decoded,textures.length);
   }));
   Object.assign(u,{
     nearSun:uniform(near.matrix),wideSun:uniform(wide.matrix),
@@ -313,7 +316,12 @@ export async function makeView(canvas,{review=false,lite=false}={}){
   // MSAA coverage keeps slender leaves legible while the camera moves.
   shader.alphaToCoverage=!mobile&&(!low||review);
   const data={scene,material:shader};
-  makeCity(data);
+  const sections=citySections(data);
+  for(let i=0;i<sections.length;i++){
+    if(progress)await progress('buildings',i,sections.length);
+    sections[i]();
+  }
+  if(progress)await progress('light');
   const geometryMask=blockers(data.solids);
   const visible=visibility(data.chunks,mobile,low&&!review,geometryMask);
   const pick=makePicker(data.chunks);
@@ -329,7 +337,9 @@ export async function makeView(canvas,{review=false,lite=false}={}){
     sketch(c,pass,pass==='mirror'||quick&&pass==='draw')
   }:visible;
   const water=makeWater(u,mobile||!!sketch);scene.add(water.mesh,water.floor);
+  if(progress)await progress('light',1,3);
   u.contact.value=contactMap(data);u.platformContact.value=platforms(data);
+  if(progress)await progress('light',2,3);
   const sky=new T.Mesh(new T.SphereGeometry(10,32,16),new T.ShaderMaterial({uniforms:u,vertexShader:skyVertex,fragmentShader:skyFragment,side:T.BackSide,depthWrite:false,depthTest:true}));
   sky.frustumCulled=false;sky.renderOrder=900;scene.add(sky);
   const sunMaterial=new T.ShaderMaterial({side:T.DoubleSide,colorWrite:false,uniforms:{bough:u.bough,gate:u.gate},vertexShader:`

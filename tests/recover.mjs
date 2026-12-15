@@ -69,6 +69,8 @@ try{
   });
   await fallback.goto(path);
   await fallback.waitForSelector('#unsupported',{state:'visible'});
+  assert.equal(await fallback.locator('#arrival').count(),0);
+  assert.ok(!await fallback.locator('#viewer').evaluate(el=>el.inert));
   await fallback.waitForTimeout(580);
   await fallback.screenshot({path:join(out,'fallback.png')});
   assert.equal(await fallback.locator('#reload').innerText(),'重新进入');

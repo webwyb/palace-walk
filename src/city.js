@@ -661,6 +661,13 @@ function enclosure(x,z,w,d,h,gap=0) {
   }
   wall(x,z-d*.5,w,0,h);
 }
+// The live renderer yields between districts. Offline tools use the exact
+// same construction order synchronously to keep geometry and routes stable.
+export function citySections(data){
+  return [()=>{begin(data);earth();channel()},outerCourt,southGate,innerCourt,
+    palaceWalls,households,westernCourts,easternCourts,crystalCourt,sideCourts,
+    ()=>garden(data),waterside,grow,flushInstances];
+}
 export function makeCity(data){
-  begin(data); earth();channel();outerCourt();southGate();innerCourt();palaceWalls();households();westernCourts();easternCourts();crystalCourt();sideCourts();garden(data);waterside();grow();flushInstances();
+  for(const build of citySections(data))build();
 }
