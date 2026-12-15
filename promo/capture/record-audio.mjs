@@ -1,0 +1,33 @@
+// Capture the site's own WebAudio soundscape (wind, birds, rain, footsteps).
+import {chromium} from 'playwright';
+import {resolve} from 'node:path';import {pathToFileURL} from 'node:url';
+import fs from 'node:fs/promises';
+const url=pathToFileURL(resolve('dist/index.html')).href;
+const b=await chromium.launch({channel:'chromium',args:['--enable-gpu','--use-angle=metal','--autoplay-policy=no-user-gesture-required']});
+const p=await b.newPage({viewport:{width:1280,height:720}});
+p.on('pageerror',e=>console.log('pageerror',e.message));
+await p.addInitScript(()=>{
+  const Orig=window.AudioContext;
+  window.AudioContext=class extends Orig{constructor(...a){super(...a);window.__tap=this.createMediaStreamDestination();window.__ctx=this;}};
+  const conn=AudioNode.prototype.connect;
+  AudioNode.prototype.connect=function(dest,...r){const out=conn.call(this,dest,...r);if(dest instanceof AudioDestinationNode&&window.__tap)conn.call(this,window.__tap);return out};
+});
+await p.goto(url);
+await p.waitForFunction(()=>document.body.classList.contains('ready'),null,{timeout:60000});
+await p.waitForTimeout(1500);
+const marks={};const t0=Date.now();const mark=k=>marks[k]=(Date.now()-t0)/1000;
+await p.locator('#audio').click();
+await p.evaluate(()=>{const rec=new MediaRecorder(window.__tap.stream,{mimeType:'audio/webm;codecs=opus',audioBitsPerSecond:192000});window.__chunks=[];rec.ondataavailable=e=>window.__chunks.push(e.data);rec.start(250);window.__rec=rec;});
+const t1=Date.now();const m=k=>marks[k]=+((Date.now()-t1)/1000).toFixed(2);
+m('calm');await p.waitForTimeout(15000);
+await p.locator('#weather').click();await p.locator('#rain').click();await p.keyboard.press('Escape');m('rain');await p.waitForTimeout(14000);
+await p.locator('#weather').click();await p.locator('#rain').click();await p.keyboard.press('Escape');
+await p.locator('#walk').click();await p.waitForTimeout(3000);
+await p.locator('#map').click();await p.locator('#by-foot').click();await p.locator('#estates').click();await p.locator('#nav-18').click();await p.waitForTimeout(500);
+await p.locator('#depart').click();m('walk');await p.waitForTimeout(15000);
+m('end');
+const b64=await p.evaluate(()=>new Promise(r=>{window.__rec.onstop=async()=>{const blob=new Blob(window.__chunks,{type:'audio/webm'});const buf=new Uint8Array(await blob.arrayBuffer());let s='';for(let i=0;i<buf.length;i+=0x8000)s+=String.fromCharCode(...buf.subarray(i,i+0x8000));r(btoa(s))};window.__rec.stop()}));
+await fs.mkdir('promo/footage',{recursive:true});
+await fs.writeFile('promo/footage/soundscape.webm',Buffer.from(b64,'base64'));
+console.log(marks);
+await b.close();
